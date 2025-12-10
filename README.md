@@ -4,7 +4,7 @@ This is a Next.js application that runs entirely in your browser. All data is sa
 
 ## Running the app locally
 
-To run this application on your local machine, follow these steps:
+This is a static application and doesn't require a web server. You can run it by following these steps:
 
 1.  **Install dependencies:**
     Open a terminal in the project's root directory and run the following command to install the necessary packages:
@@ -12,13 +12,13 @@ To run this application on your local machine, follow these steps:
     npm install
     ```
 
-2.  **Start the development server:**
-    After the installation is complete, run this command to start the app:
+2.  **Build the static app:**
+    After the installation is complete, run this command to create a static version of your app. This will place all the necessary files in a new folder called `out`.
     ```bash
-    npm run dev
+    npm run build
     ```
 
 3.  **Open the app:**
-    Your browser should automatically open to the correct address. If not, open your browser and navigate to [http://localhost:9002](http://localhost:9002).
+    Navigate to the `out` folder that was just created. Inside, you will find an `index.html` file. Open this file with your web browser.
 
-That's it! Your diary is now running locally.
+That's it! Your diary is now running locally from your file system.
