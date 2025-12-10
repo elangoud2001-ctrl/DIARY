@@ -7,6 +7,4 @@ export interface DiaryEntry {
   content: string;
   createdAt: Date;
   mood: Mood;
-  sentiment: string;
-  sentimentScore: number;
 }

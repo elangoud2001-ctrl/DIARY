@@ -4,7 +4,6 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import type { DiaryEntry, Mood } from '@/lib/types';
 import { moods } from '@/lib/types';
-import { analyzeDiaryEntrySentiment } from '@/ai/flows/analyze-diary-entry-sentiment';
 import { redirect } from 'next/navigation';
 
 // In-memory "database"
@@ -15,8 +14,6 @@ const diaryEntries: DiaryEntry[] = [
         content: 'Today was a truly beautiful day. The sun was shining, the birds were singing, and I felt a deep sense of peace and happiness. I went for a long walk in the park and just enjoyed being in nature. It reminded me how much beauty there is in the world if we just take a moment to look.',
         mood: 'happy',
         createdAt: new Date(Date.now() - 86400000 * 2),
-        sentiment: 'positive',
-        sentimentScore: 0.9
     },
     {
         id: '2',
@@ -24,8 +21,6 @@ const diaryEntries: DiaryEntry[] = [
         content: "I'm feeling a bit down today. Nothing major happened, but I have this lingering feeling of sadness. It's like a grey cloud hanging over me. I tried to shake it off, but it's been difficult. I hope tomorrow is a better day.",
         mood: 'sad',
         createdAt: new Date(Date.now() - 86400000),
-        sentiment: 'negative',
-        sentimentScore: -0.7
     }
 ];
 
@@ -71,16 +66,12 @@ export async function saveDiaryEntry(
 
   let newEntryId: string | null = null;
   try {
-    const sentimentResult = await analyzeDiaryEntrySentiment({ diaryEntry: content });
-
     const newEntry: DiaryEntry = {
       id: new Date().toISOString() + Math.random(), // simple unique ID for this example
       title,
       content,
       mood,
       createdAt: new Date(),
-      sentiment: sentimentResult.sentiment,
-      sentimentScore: sentimentResult.score,
     };
 
     diaryEntries.unshift(newEntry);
@@ -89,7 +80,7 @@ export async function saveDiaryEntry(
   } catch (e) {
     console.error(e);
     return {
-      message: 'An error occurred while analyzing or saving the entry.',
+      message: 'An error occurred while saving the entry.',
       errors: undefined,
     };
   }
