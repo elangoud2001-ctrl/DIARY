@@ -1,0 +1,12 @@
+import { Loader2 } from 'lucide-react';
+
+export default function Loading() {
+  return (
+    <div className="flex min-h-screen w-full items-center justify-center bg-background">
+      <div className="flex items-center gap-4 text-foreground">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <span className="text-xl font-headline">Loading your diary...</span>
+      </div>
+    </div>
+  );
+}
