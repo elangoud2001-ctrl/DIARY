@@ -1,19 +1,38 @@
-import { getDiaryEntries } from '@/app/actions';
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { DiaryList } from '@/components/diary/diary-list';
 import { DiaryEntryForm } from '@/components/diary/diary-entry-form';
 import { DiaryEntryView } from '@/components/diary/diary-entry-view';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import type { DiaryEntry } from '@/lib/types';
 
-export default async function Home({
-  searchParams,
-}: {
-  searchParams?: {
-    id?: string;
+export default function Home() {
+  const [entries, setEntries] = useState<DiaryEntry[]>([]);
+  const searchParams = useSearchParams();
+  const selectedId = searchParams.get('id');
+
+  useEffect(() => {
+    // Load entries from localStorage on the client
+    const storedEntries = localStorage.getItem('diaryEntries');
+    if (storedEntries) {
+      const parsedEntries = JSON.parse(storedEntries).map((entry: any) => ({
+        ...entry,
+        createdAt: new Date(entry.createdAt),
+      }));
+      setEntries(parsedEntries.sort((a: DiaryEntry, b: DiaryEntry) => b.createdAt.getTime() - a.createdAt.getTime()));
+    }
+  }, []);
+
+  const handleSaveEntry = (newEntry: DiaryEntry) => {
+    const updatedEntries = [newEntry, ...entries].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    setEntries(updatedEntries);
+    localStorage.setItem('diaryEntries', JSON.stringify(updatedEntries));
   };
-}) {
-  const entries = await getDiaryEntries();
-  const selectedEntry = entries.find((e) => e.id === searchParams?.id);
+  
+  const selectedEntry = entries.find((e) => e.id === selectedId);
 
   return (
     <div className="min-h-screen bg-background font-body text-foreground">
@@ -33,7 +52,7 @@ export default async function Home({
                     <CardDescription>What's on your mind today?</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <DiaryEntryForm />
+                    <DiaryEntryForm onSave={handleSaveEntry} />
                   </CardContent>
                 </Card>
               )}
